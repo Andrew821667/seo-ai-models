@@ -277,6 +277,7 @@ class CourtCasesChecker:
 
         # Штрафуем за проигранные дела
         lost_cases = analysis['lost_cases']
+        won_cases = analysis['won_cases']
         if lost_cases > 0:
             penalty = min(30, lost_cases * 10)
             score -= penalty

@@ -218,7 +218,7 @@ class DueDiligenceReport:
 
 Ключевые результаты:
 - Судебные дела: {self.court_cases.findings[:2] if self.court_cases.findings else ['Без замечаний']}
-- Санкции: {'Найдены' if self.sanctions.data.get('is_sanctioned') else 'Не найдены'}
+- Санкции: не проверено (подтвержденный источник недоступен)
 - Налоговые задолженности: {'Есть' if self.tax_debt.data.get('has_debt') else 'Нет'}
 - Аффилированные лица: {len(self.affiliations.data.get('beneficial_owners', []))} бенефициаров
 
