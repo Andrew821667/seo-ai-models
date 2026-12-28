@@ -51,7 +51,7 @@ jobs:
 
   test:
     name: Run Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     continue-on-error: true  # Тесты опциональны пока не починим
     strategy:
       fail-fast: false  # Не отменять остальные версии при ошибке

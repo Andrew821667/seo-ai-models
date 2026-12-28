@@ -208,14 +208,11 @@ class ImprovedSPACrawler:
 
                 context = await browser.new_context(**context_options)
 
-                            # Устанавливаем увеличенный таймаут для контекста
-                            context.set_default_timeout(self.wait_for_timeout)
-
                 # Устанавливаем куки, если предоставлены
                 if self.cookies:
                     await context.add_cookies(self.cookies)
 
-                                # Устанавливаем увеличенный таймаут для контекста
+                # Устанавливаем увеличенный таймаут для контекста
                 context.set_default_timeout(self.wait_for_timeout)
 
                 # Добавляем обработчики событий для перехвата запросов
@@ -249,15 +246,12 @@ class ImprovedSPACrawler:
                         # Создаем новую страницу
                         page = await context.new_page()
 
-                                    # Устанавливаем увеличенный таймаут для всех операций страницы
-                                    page.set_default_timeout(self.wait_for_timeout)
+                        # Устанавливаем увеличенный таймаут для всех операций страницы
+                        page.set_default_timeout(self.wait_for_timeout)
 
                         # Задаем обработчики события для отладки
                         page.on(
                             "console", lambda msg: logger.debug(f"Консоль {msg.type}: {msg.text}")
-                                            
-                # Устанавливаем увеличенный таймаут для всех операций страницы
-                page.set_default_timeout(self.wait_for_timeout)
                         )
                         page.on("pageerror", lambda err: logger.warning(f"Ошибка страницы: {err}"))
 

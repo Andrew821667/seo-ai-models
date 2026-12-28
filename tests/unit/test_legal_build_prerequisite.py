@@ -35,3 +35,11 @@ def test_existing_court_arithmetic_uses_both_outcome_counts():
     level, score, _, recommendations = checker._assess_risk(analysis)
     assert level == RiskLevel.LOW and score == 90
     assert not any('Преобладание проигранных' in item for item in recommendations)
+
+
+def test_spa_crawler_source_compiles_without_execution():
+    from pathlib import Path
+
+    path = (Path(__file__).resolve().parents[2] /
+            'seo_ai_models/parsers/unified/crawlers/improved_spa_crawler.py')
+    compile(path.read_text(encoding='utf-8'), str(path), 'exec')
