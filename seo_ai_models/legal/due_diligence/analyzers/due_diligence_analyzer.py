@@ -12,7 +12,9 @@ from seo_ai_models.legal.due_diligence.models.due_diligence import (
     DueDiligenceCheck, CheckType, RiskLevel
 )
 from seo_ai_models.legal.due_diligence.checkers.court_cases_checker import CourtCasesChecker
-from seo_ai_models.legal.due_diligence.checkers.sanctions_checker import SanctionsChecker
+from seo_ai_models.legal.due_diligence.checkers.sanctions_checker import (
+    SanctionsChecker, SanctionsVerificationUnavailable,
+)
 
 # Настройка логирования
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
@@ -53,6 +55,9 @@ class DueDiligenceAnalyzer:
         Returns:
             DueDiligenceReport: Полный отчет due diligence
         """
+        if CheckType.SANCTIONS in request.checks_to_perform:
+            raise SanctionsVerificationUnavailable()
+
         try:
             logger.info(f"Starting due diligence for {request.company_name}")
 
@@ -176,6 +181,9 @@ class DueDiligenceAnalyzer:
         """
         Выполнение всех запрошенных проверок.
         """
+        if CheckType.SANCTIONS in request.checks_to_perform:
+            raise SanctionsVerificationUnavailable()
+
         results = {}
 
         for check_type in request.checks_to_perform:
@@ -329,12 +337,8 @@ class DueDiligenceAnalyzer:
                 "Включить стандартные гарантии в договор",
                 "Установить мониторинг на период сделки"
             ])
-        else:
-            recommendations.append("Можно заключать сделку с стандартными условиями")
-
-        # Рекомендации по конкретным проверкам
-        if report.sanctions.risk_level == RiskLevel.CRITICAL:
-            recommendations.append("Приоритет: проверить санкционные риски")
+        # No verified sanctions source exists; do not imply clearance from other checks.
+        recommendations.append("Санкционный статус не проверен; необходима независимая проверка")
 
         if report.court_cases.score < 50:
             recommendations.append("Обратить внимание на судебную историю")
@@ -348,8 +352,7 @@ class DueDiligenceAnalyzer:
         risk_factors = []
 
         # Анализируем каждую проверку
-        if report.sanctions.risk_level == RiskLevel.CRITICAL:
-            risk_factors.append("Нахождение в санкционных списках")
+        risk_factors.append("Санкционный статус не проверен")
 
         if report.court_cases.score < 60:
             risk_factors.append("Неблагоприятная судебная история")
@@ -380,8 +383,7 @@ class DueDiligenceAnalyzer:
         if report.overall_risk_level == RiskLevel.CRITICAL:
             warnings.append("Критический уровень риска - сделка не рекомендуется")
 
-        if report.sanctions.risk_level == RiskLevel.CRITICAL:
-            warnings.append("Санкционные ограничения - сделка невозможна")
+        warnings.append("Санкционный статус не проверен; вывод о допустимости сделки не сформирован")
 
         if report.court_cases.score < 40:
             warnings.append("Высокий судебный риск - предусмотреть гарантии")
