@@ -3,7 +3,7 @@
 """
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Optional, Any, Union
 from datetime import datetime, timedelta
 from enum import Enum
 
@@ -123,15 +123,15 @@ class CourtClaim:
     title: str
     claimant: Party
     respondent: Party
+    claim_subject: str
+    circumstances: str
     third_parties: List[Party] = field(default_factory=list)
 
     # Предмет иска
-    claim_subject: str
     claim_amount: Optional[float] = None
     currency: str = "RUB"
 
     # Обстоятельства дела
-    circumstances: str
     evidence: List[Dict[str, Any]] = field(default_factory=list)
 
     # Ссылки на нормы права
